@@ -13,19 +13,31 @@ export function useInView(margin = '0px 0px -12% 0px') {
   }, [margin])
   return [ref, seen]
 }
+// true while the orange intro panel is still on screen (first visit to Home)
+export const intro = { pending: false }
+// A line that rises from behind a hidden edge
+export const Line = ({ children, className = '' }) => <span className={`ln ${className}`}><i>{children}</i></span>
 export function Reveal({ as: T = 'div', className = '', delay = 0, style, ...p }) {
   const [ref, seen] = useInView()
   return <T ref={ref} className={`reveal ${seen ? 'in' : ''} ${className}`} style={{ '--d': `${delay}ms`, ...style }} {...p} />
 }
-// Two-line heading: dark line, orange line, each swept in from the left
+// Two-line heading: each line rises from behind a hidden edge, the second a beat later
 export function Heading({ a, b, as: T = 'h2', className = '' }) {
   const [ref, seen] = useInView()
-  return <T ref={ref} className={`heading ${seen ? 'in' : ''} ${className}`}><span>{a}</span> <span className="o">{b}</span></T>
+  return <T ref={ref} className={`heading ${seen ? 'in' : ''} ${className}`}><Line>{a}</Line> <Line className="o">{b}</Line></T>
+}
+// Letters start as pale orange, then fill in one by one with a small wobble
+export function LetterHeading({ a, b, as: T = 'h2' }) {
+  const [ref, seen] = useInView('0px 0px -22% 0px')
+  const letters = (text, start) => [...text].map((c, i) => c === ' ' ? ' ' : <i key={i} style={{ '--d': `${start + i * 45}ms` }}>{c}</i>)
+  return <T ref={ref} className={`heading letters ${seen ? 'in' : ''}`} aria-label={`${a} ${b}`}><span aria-hidden="true">{letters(a, 0)}</span><span className="o" aria-hidden="true">{letters(b, 340)}</span></T>
 }
 export const Arrow = ({ className = '' }) => (
   <span className={`arrow ${className}`} aria-hidden="true"><svg viewBox="0 0 42 42" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 33 32 9M19 10.5 32 9l1 13" /></svg></span>
 )
-export const Btn = ({ to, solid, dark, className = '', ...p }) => {
+export const Btn = ({ to, solid, dark, pop, className = '', ...p }) => {
+  const [ref, seen] = useInView('0px 0px -6% 0px')
+  if (pop) { p.ref = ref; className += seen ? ' pop in' : ' pop' }
   const cls = `btn ${solid ? 'solid' : ''} ${dark ? 'dark' : ''} ${className}`
   return to ? <Link to={to} className={cls} {...p} /> : <button type="button" className={cls} {...p} />
 }
@@ -38,7 +50,7 @@ export function ProductCard({ p, delay = 0 }) {
     <Reveal delay={delay} className="card-wrap">
       <Link to={pathOf(p)} className="card" aria-label={fullName(p)}>
         <span className="card-img"><Photo p={p} /><Arrow /></span>
-        <span className={`card-name ${p.name.length > 20 ? 'long' : ''}`}>{p.name}{p.note && <small>({p.note})</small>}</span>
+        <span className={`card-name ${p.name.length > 20 ? 'long' : ''}`}><i>{p.name}{p.note && <small>({p.note})</small>}</i></span>
       </Link>
     </Reveal>
   )
@@ -48,15 +60,16 @@ export function PackCard({ p, delay = 0, titled }) {
     <Reveal delay={delay} className="card-wrap">
       <Link to={pathOf(p)} className="card pack" aria-label={`${p.name}, ${p.boxes} boxes, ${p.save}`}>
         <span className="card-img"><Photo p={p} /><span className="save">{p.save}</span><Arrow /></span>
-        {titled && <span className="card-name">{p.name}<small>({p.boxes} boxes)</small></span>}
+        {titled && <span className="card-name"><i>{p.name}<small>({p.boxes} boxes)</small></i></span>}
       </Link>
     </Reveal>
   )
 }
 export function Tabs({ value, onChange, all }) {
   const tabs = all ? [{ id: 'all', label: 'All' }, ...CATEGORIES] : CATEGORIES
+  const [ref, seen] = useInView('0px 0px -6% 0px')
   return (
-    <div className="tabs" role="group" aria-label="Filter by category">
+    <div ref={ref} className={`tabs pop ${seen ? 'in' : ''}`} role="group" aria-label="Filter by category">
       {tabs.map(t => <button key={t.id} type="button" aria-pressed={value === t.id} onClick={() => onChange(t.id)}>{t.label}</button>)}
     </div>
   )
@@ -76,16 +89,17 @@ export const SwirlPhone = () => (
   <svg className="swirl swirl-phone" viewBox="0 0 390 560" fill="none" aria-hidden="true"><path pathLength="1" d="M352 -40C300 -8 270 28 286 64C306 108 372 128 430 172C474 212 402 240 330 238C228 236 122 222 42 318C-10 384 40 440 110 426C192 406 258 330 190 252C150 206 60 200 -30 232" strokeWidth="30" strokeLinejoin="round" stroke="#F3E0B5" /></svg>
 )
 export function MixPanel() {
-  const [ref, seen] = useInView()
+  const [copy, copySeen] = useInView()
+  const [box, boxSeen] = useInView('0px 0px -4% 0px')
   return (
-    <section ref={ref} className={`mix ${seen ? 'in' : ''}`}>
-      <div className="mix-copy">
-        <h2 className="heading in"><span>Create The</span> <span className="o">Perfect Mix</span></h2>
-        <p>Build your own box with all your favorite flavors.</p>
-        <Btn to="/custom-box" solid>Build Your Box</Btn>
+    <section className="mix">
+      <div ref={copy} className={`mix-copy ${copySeen ? 'in' : ''}`}>
+        <h2 className={`heading ${copySeen ? 'in' : ''}`}><Line>Create The</Line> <Line className="o">Perfect Mix</Line></h2>
+        <p><Line>Build your own box with all your favorite flavors.</Line></p>
+        <Btn to="/custom-box" solid pop>Build Your Box</Btn>
         <Link to="/custom-box?plan=subscribe" className="sub">Subscribe &amp; Save 26%</Link>
       </div>
-      <img src="/img/bundle.webp" alt="Open custom box holding Fruity, Frosted, Cocoa and Peanut Butter" loading="lazy" />
+      <div ref={box} className={`mix-box ${boxSeen ? 'in' : ''}`}><img src="/img/bundle.webp" alt="Open custom box holding Fruity, Frosted, Cocoa and Peanut Butter" loading="lazy" /></div>
     </section>
   )
 }

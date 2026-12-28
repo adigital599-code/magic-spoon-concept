@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from './cart.jsx'
+import { Line, useInView } from './ui.jsx'
 import { PACKS, PRODUCTS, catLabel, fullName, pathOf } from './data.js'
 
 const NAV = [['/flavors', 'Flavors'], ['/packs', 'Packs'], ['/custom-box', 'Custom Box']]
 
-export function Header({ onSearch }) {
+export function Header({ onSearch, intro }) {
   const { count } = useCart()
   const [open, setOpen] = useState(false)
   const [mode, setMode] = useState('top')
@@ -25,7 +26,7 @@ export function Header({ onSearch }) {
     return () => window.removeEventListener('scroll', f)
   }, [])
   return (
-    <header className={`header ${mode} ${open ? 'open' : ''}`}>
+    <header className={`header ${mode} ${open ? 'open' : ''} ${intro ? 'intro' : ''}`}>
       <Link to="/" className="logo">Magic Spoon</Link>
       <nav id="menu" aria-label="Main">{NAV.map(([to, l]) => <NavLink key={to} to={to}>{l}</NavLink>)}</nav>
       <div className="tools">
@@ -72,10 +73,11 @@ export function Search({ onClose }) {
 export function Footer() {
   const nav = useNavigate()
   const [email, setEmail] = useState('')
+  const [ref, seen] = useInView('0px 0px -8% 0px')
   return (
     <footer className="footer">
-      <div className="foot-l">
-        <h2><span>STOCK THE</span> <span className="y">Cereals</span></h2>
+      <div ref={ref} className={`foot-l ${seen ? 'in' : ''}`}>
+        <h2><Line>STOCK THE</Line> <Line className="y">Cereals</Line></h2>
         <p>New flavours, launch drops and six-pack offers, first.</p>
         <form onSubmit={e => { e.preventDefault(); nav('/contact', { state: { email } }) }}>
           <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" aria-label="Email address" />

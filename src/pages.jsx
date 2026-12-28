@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useCart } from './cart.jsx'
 import { CATEGORIES, PACKS, PRODUCTS, catLabel, findPack, findProduct, fullName, pathOf } from './data.js'
-import { Btn, Heading, MixPanel, PackCard, Photo, ProductCard, Reveal, Stepper, Swirl, Tabs } from './ui.jsx'
+import { Btn, Heading, LetterHeading, MixPanel, PackCard, Photo, ProductCard, Reveal, Stepper, Swirl, Tabs } from './ui.jsx'
 
 export function Flavors() {
   const [sp, setSp] = useSearchParams()
@@ -23,7 +23,7 @@ export function Flavors() {
 export function Packs() {
   return (
     <div className="page">
-      <Heading as="h1" a="Pick The" b="Perfect Pack" />
+      <LetterHeading as="h1" a="Pick The" b="Perfect Pack" />
       <div className="grid two">{PACKS.map((p, i) => <PackCard key={p.slug} p={p} titled delay={i * 110} />)}</div>
       <MixPanel />
     </div>

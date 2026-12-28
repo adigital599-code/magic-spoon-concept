@@ -3,6 +3,7 @@ import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import Lenis from 'lenis'
 import Home from './Home.jsx'
 import { Cart, Contact, CustomBox, Detail, Flavors, NotFound, Packs, Story } from './pages.jsx'
+import { intro as introState } from './ui.jsx'
 import { ConceptTag, Footer, Header, Search, Toast } from './Layout.jsx'
 import { findPack, findProduct, fullName } from './data.js'
 
@@ -10,15 +11,15 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const TITLES = { '/flavors': 'Flavors', '/packs': 'Packs', '/custom-box': 'Custom Box', '/cart': 'Cart', '/our-story': 'Our story', '/contact': 'Contact' }
 
 function Loader() {
-  const [on, set] = useState(() => !calm())
-  useEffect(() => { const t = setTimeout(() => set(false), 1900); return () => clearTimeout(t) }, [])
+  const [on, set] = useState(true)
+  useEffect(() => { const t = setTimeout(() => { introState.pending = false; set(false) }, 1600); return () => clearTimeout(t) }, [])
   return on ? <div className="loader" aria-hidden="true"><span>Magic<br />Spoon</span></div> : null
 }
 export default function App() {
   const loc = useLocation(), type = useNavigationType()
   const [search, setSearch] = useState(false)
   const lenis = useRef(null)
-  const [intro] = useState(loc.pathname === '/')
+  const [intro] = useState(() => (introState.pending = loc.pathname === '/' && !calm()))
   const close = useCallback(() => setSearch(false), [])
   useEffect(() => {
     if (calm()) return
@@ -42,7 +43,7 @@ export default function App() {
     <>
       {intro && <Loader />}
       <a className="skip" href="#main">Skip to content</a>
-      <Header onSearch={() => setSearch(true)} />
+      <Header intro={intro} onSearch={() => setSearch(true)} />
       <main id="main" key={loc.pathname} className="fade">
         <Routes>
           <Route path="/" element={<Home />} />

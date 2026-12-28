@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PACKS, PRODUCTS, REVIEWS, catLabel } from './data.js'
-import { Btn, Heading, MixPanel, PackCard, ProductCard, Reveal, Swirl, SwirlPhone, Tabs, useInView } from './ui.jsx'
+import { Btn, Heading, LetterHeading, MixPanel, PackCard, ProductCard, Reveal, Swirl, SwirlPhone, Tabs, intro, useInView } from './ui.jsx'
 
 function Hero() {
+  const [first] = useState(() => intro.pending)
   return (
-    <section className="hero">
+    <section className={`hero ${first ? '' : 'again'}`}>
       <Swirl /><SwirlPhone />
       <svg className="shadows" viewBox="0 0 1440 1024" aria-hidden="true">
         <defs><filter id="b1"><feGaussianBlur stdDeviation="2.5" /></filter></defs>
@@ -69,9 +70,10 @@ function Ribbon({ kind }) {
 }
 function Reviews() {
   const [i, set] = useState(0)
+  const [ref, seen] = useInView('0px 0px -25% 0px')
   const r = REVIEWS[i], go = d => set((i + d + REVIEWS.length) % REVIEWS.length)
   return (
-    <section className="review" aria-label="Sample reviews">
+    <section ref={ref} className={`review ${seen ? 'in' : ''}`} aria-label="Sample reviews">
       <Link to={`/flavors/${r.slug}`} className="review-box" key={i} style={{ '--spot': r.spot }}><img src={`/img/${r.img}.webp`} alt={`${r.slug.replace('-', ' ')} box`} loading="lazy" /></Link>
       <div className="review-copy">
         <svg className="quote" viewBox="0 0 52 38" fill="#E8892B" aria-hidden="true"><path d="M13 0h12L18 18h6v20H0V20ZM41 0h11l-6 18h6v20H28V20Z" /></svg>
@@ -99,12 +101,12 @@ export default function Home() {
           {list.map((p, i) => <ProductCard key={p.slug} p={p} delay={(i % 3) * 90} />)}
           {list.length % 3 === 2 && <Reveal delay={180} className="card-wrap"><Link to="/custom-box" className="cta-card"><span>Mix {catLabel(cat)}</span><span className="o">Into A Box</span><small>Pick four or six favourites</small></Link></Reveal>}
         </div>
-        <Btn to="/flavors" dark className="explore">Explore All</Btn>
+        <Btn to="/flavors" dark pop className="explore">Explore All</Btn>
       </section>
       <section className="packs">
-        <Heading a="Pick The" b="Perfect Pack" />
+        <LetterHeading a="Pick The" b="Perfect Pack" />
         <div className="grid two">{PACKS.map((p, i) => <PackCard key={p.slug} p={p} delay={i * 110} />)}</div>
-        <div className="pack-cta"><Btn to="/packs" dark>Explore All Packs</Btn><Btn to="/custom-box" solid>Customize Your Pack</Btn></div>
+        <div className="pack-cta"><Btn to="/packs" dark pop>Explore All Packs</Btn><Btn to="/custom-box" solid pop>Customize Your Pack</Btn></div>
       </section>
       <MixPanel />
       <section className="loved"><Heading a="Loved By" b="Cereal Fans" /><Reviews /></section>

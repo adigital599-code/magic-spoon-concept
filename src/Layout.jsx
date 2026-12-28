@@ -34,7 +34,7 @@ export function Header({ onSearch }) {
           {count > 0 && <b key={count}>{count}</b>}
         </Link>
         <button type="button" aria-label="Search" onClick={onSearch}><svg viewBox="1351 47 29 29" fill="none" stroke="#2D2C2C" strokeWidth="3" strokeLinecap="round"><circle cx="1362.92" cy="58.77" r="9.92" /><path d="M1370.01 65.8557 1377.8 73.65" /></svg></button>
-        <button type="button" className="burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}><i /><i /></button>
+        <button type="button" className="burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}><i /><i /><i /></button>
       </div>
     </header>
   )
@@ -97,6 +97,13 @@ export function Toast() {
 }
 export function ConceptTag() {
   const [on, set] = useState(() => { try { return !sessionStorage.getItem('ms-tag') } catch { return true } })
-  if (!on) return null
+  const [atFooter, setAtFooter] = useState(false)
+  // the footer carries the same note, so step aside there
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setAtFooter(e.isIntersecting))
+    io.observe(document.querySelector('.footer'))
+    return () => io.disconnect()
+  }, [])
+  if (!on || atFooter) return null
   return <div className="tag"><Link to="/our-story#concept">Concept redesign, not the official store</Link><button type="button" aria-label="Hide this note" onClick={() => { set(false); try { sessionStorage.setItem('ms-tag', '1') } catch { /* private mode */ } }}>×</button></div>
 }

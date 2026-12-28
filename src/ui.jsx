@@ -71,6 +71,10 @@ export const Stepper = ({ qty, onChange, min = 1, label }) => (
 export const Swirl = () => (
   <svg className="swirl" viewBox="0 0 1440 1024" fill="none" aria-hidden="true"><path pathLength="1" d="M0 488.15C149.6 488.15 219.551 304.525 390.118 462.289C408.918 479.677 415.913 488.15 442.563 514.734C961.695 1032.56 -463.497 1042.68 328.425 514.734C338.713 507.875 372.44 490.729 415.913 488.15C514.105 482.326 1006.38 692.297 1107.83 617.15C1234.93 522.997 1052.86 385.245 945.514 232.163C831.068 68.95 1172.91 20.2016 1269.06 9.43717C1305.72 8.56047 1373.79 8.56047 1454.24 13.7175" strokeWidth="76" strokeLinejoin="round" stroke="#F3E0B5" /></svg>
 )
+// Same swirl, redrawn to the taller phone frame
+export const SwirlPhone = () => (
+  <svg className="swirl swirl-phone" viewBox="0 0 390 560" fill="none" aria-hidden="true"><path pathLength="1" d="M352 -40C300 -8 270 28 286 64C306 108 372 128 430 172C474 212 402 240 330 238C228 236 122 222 42 318C-10 384 40 440 110 426C192 406 258 330 190 252C150 206 60 200 -30 232" strokeWidth="30" strokeLinejoin="round" stroke="#F3E0B5" /></svg>
+)
 export function MixPanel() {
   const [ref, seen] = useInView()
   return (
